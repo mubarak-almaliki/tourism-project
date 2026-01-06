@@ -1,0 +1,51 @@
+# Apache Configuration for Tourism Project
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Prevent access to sensitive files
+<FilesMatch "\.(env|config|sql|log|ini|bak|backup)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "^(\.htaccess|\.htpasswd|\.git|\.svn)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Prevent directory listing
+Options -Indexes
+
+# Protect includes directory
+RedirectMatch 404 ^/tourism-project/includes/.*$
+
+# Error documents
+ErrorDocument 403 /tourism-project/error/403.php
+ErrorDocument 404 /tourism-project/error/404.php
+ErrorDocument 500 /tourism-project/error/500.php
+
+# URL Rewriting
+RewriteEngine On
+RewriteBase /tourism-project/
+
+# Remove trailing slash
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)/$ /$1 [L,R=301]
+
+# Redirect to PHP if file exists
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([^\.]+)$ $1.php [NC,L]
+
+# Increase PHP limits
+php_value upload_max_filesize 20M
+php_value post_max_size 20M
+php_value max_execution_time 300
+php_value max_input_time 300
+php_value memory_limit 256M

@@ -1,0 +1,16 @@
+# Basic authentication for admin area (optional)
+# AuthType Basic
+# AuthName "Admin Area"
+# AuthUserFile C:\xampp\htdocs\tourism-project\.htpasswd
+# Require valid-user
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set Content-Security-Policy "default-src 'self'"
+</IfModule>
+
+# Prevent access to backup files
+<FilesMatch "\.(bak|backup|old)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>

@@ -1,0 +1,9 @@
+# Deny access to all files in includes directory
+Order Deny,Allow
+Deny from all
+
+# Allow access only to PHP files (for includes)
+<FilesMatch "\.(php)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>

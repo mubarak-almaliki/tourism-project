@@ -1,0 +1,14 @@
+# Allow access to uploaded files
+Order Allow,Deny
+Allow from all
+
+# Prevent PHP execution in uploads directory
+<FilesMatch "\.(php|php5|php7|phtml)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Prevent HTML/JS execution
+<FilesMatch "\.(html|htm|js|css)$">
+    ForceType text/plain
+</FilesMatch>
