@@ -77,7 +77,16 @@ function arabicDate($date, $format = 'Y-m-d H:i:s') {
 function calculateAverageRating($destination_id) {
     try {
         $db = getDB();
-        $stmt = $db->prepare("SELECT AVG(rating) as avg_rating, COUNT(*) as total_reviews FROM reviews WHERE destination_id = ? AND is_approved = 1");
+        
+        // ✅ استبعاد تقييمات المدير
+        $sql = "SELECT AVG(r.rating) as avg_rating, COUNT(*) as total_reviews 
+                FROM reviews r 
+                LEFT JOIN users u ON r.user_id = u.id 
+                WHERE r.destination_id = ? 
+                  AND r.is_approved = 1 
+                  AND u.user_type != 'admin'";
+        
+        $stmt = $db->prepare($sql);
         $stmt->execute([$destination_id]);
         $result = $stmt->fetch();
         

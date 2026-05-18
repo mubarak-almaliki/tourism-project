@@ -1,4 +1,6 @@
 <?php
+
+ob_start();
 $page_title = 'إدارة المستخدمين';
 require_once '../includes/header.php';
 require_once '../includes/functions.php';
@@ -209,7 +211,6 @@ try {
                             <option value="">جميع الأنواع</option>
                             <option value="admin" <?php echo $user_type === 'admin' ? 'selected' : ''; ?>>مدير</option>
                             <option value="user" <?php echo $user_type === 'user' ? 'selected' : ''; ?>>مستخدم</option>
-                            <option value="visitor" <?php echo $user_type === 'visitor' ? 'selected' : ''; ?>>زائر</option>
                         </select>
                     </div>
                     
@@ -265,7 +266,6 @@ try {
                                             $types = [
                                                 'admin' => 'مدير',
                                                 'user' => 'مستخدم',
-                                                'visitor' => 'زائر'
                                             ];
                                             echo $types[$user['user_type']] ?? $user['user_type'];
                                             ?>
@@ -426,8 +426,7 @@ try {
                                            class="form-control" 
                                            id="name" 
                                            name="name"
-
-value="<?php echo htmlspecialchars($user['name'] ?? ''); ?>"
+                                           value="<?php echo htmlspecialchars($user['name'] ?? ''); ?>"
                                            required>
                                 </div>
                                 
@@ -471,7 +470,6 @@ value="<?php echo htmlspecialchars($user['name'] ?? ''); ?>"
                                     <select class="form-select" id="user_type" name="user_type">
                                         <option value="user" <?php echo ($user['user_type'] ?? 'user') === 'user' ? 'selected' : ''; ?>>مستخدم</option>
                                         <option value="admin" <?php echo ($user['user_type'] ?? '') === 'admin' ? 'selected' : ''; ?>>مدير</option>
-                                        <option value="visitor" <?php echo ($user['user_type'] ?? '') === 'visitor' ? 'selected' : ''; ?>>زائر</option>
                                     </select>
                                 </div>
                                 

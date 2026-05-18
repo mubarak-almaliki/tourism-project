@@ -5,7 +5,15 @@ require_once '../includes/functions.php';
 require_once '../includes/auth-check.php';
 
 // التحقق من صلاحيات المستخدم
-requireUser();
+function checkProfileAccess() {
+    if (!isset($_SESSION['user_id'])) {
+        header('Location: ../auth/login.php');
+        exit;
+    }
+    
+    // السماح للجميع طالما مسجل دخول
+    return true;
+}
 
 $current_user = getCurrentUser();
 $user_id = $current_user['id'];
@@ -84,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // رفع الصورة
                     if (move_uploaded_file($avatar_file['tmp_name'], $upload_path)) {
                         // إنشاء نسخ مختلفة الأحجام
-                        createAvatarVersions($upload_path, $upload_dir, $new_filename);
+                       // createAvatarVersions($upload_path, $upload_dir, $new_filename);
                         
                         // رابط الصورة للوصول عبر الويب
                         $avatar_url = SITE_URL . '/uploads/users/' . $user_id . '/' . $new_filename;

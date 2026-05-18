@@ -198,7 +198,7 @@ function requireGuest($redirect = '../index.php') {
 //  * إنشاء توكن CSRF
 //  */
 function generateCSRFToken() {
-    if (!isset($_SESSION['csrf_token'])) {
+    if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
     return $_SESSION['csrf_token'];
@@ -218,45 +218,40 @@ function verifyCSRFToken($token) {
 // /
 //  * تسجيل دخول المستخدم
 //  */
-function loginUser($user_id, $remember = false) {
-    $_SESSION['user_id'] = $user_id;
-    $_SESSION['login_time'] = time();
-    $_SESSION['user_agent'] = $_SERVER['HTTP_USER_AGENT'];
-    $_SESSION['ip_address'] = $_SERVER['REMOTE_ADDR'];
-    
-    if ($remember) {
-        $token = bin2hex(random_bytes(32));
-        $expiry = time() + (30 * 24 * 60 * 60); // 30 يوم
+/**
+ * تسجيل دخول المستخدم
+ */
+function loginUser($user_id, $user_type = 'user') {
+    try {
+        $db = getDB();
         
-        setcookie('remember_token', $token, [
-            'expires' => $expiry,
-            'path' => '/',
-            'domain' => '',
-            'secure' => isset($_SERVER['HTTPS']),
-            'httponly' => true,
-            'samesite' => 'Lax'
-        ]);
+        // جلب معلومات المستخدم
+        $stmt = $db->prepare("SELECT id, name, email, user_type FROM users WHERE id = ? AND is_active = 1");
+        $stmt->execute([$user_id]);
+        $user = $stmt->fetch();
         
-        // حفظ التوكن في قاعدة البيانات
-        try {
-            $db = getDB();
-            $stmt = $db->prepare("UPDATE users SET remember_token = ?, last_login = NOW() WHERE id = ?");
-            $stmt->execute([hash('sha256', $token), $user_id]);
-        } catch (PDOException $e) {
-            error_log("Error saving remember token: " . $e->getMessage());
+        if (!$user) {
+            return false;
         }
-    } else {
-        // تحديث آخر تسجيل دخول
-        try {
-            $db = getDB();
-            $stmt = $db->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
-            $stmt->execute([$user_id]);
-        } catch (PDOException $e) {
-            error_log("Error updating last login: " . $e->getMessage());
-        }
+        
+        // حفظ البيانات في الجلسة
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['user_name'] = $user['name'];
+        $_SESSION['user_email'] = $user['email'];
+        $_SESSION['user_type'] = $user_type;  // استخدام النوع المحدد
+        $_SESSION['logged_in'] = true;
+        $_SESSION['last_activity'] = time();
+        
+        // تحديث وقت آخر تسجيل دخول
+        $stmt = $db->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
+        $stmt->execute([$user_id]);
+        
+        return true;
+    } catch (PDOException $e) {
+        error_log("Error logging in user: " . $e->getMessage());
+        return false;
     }
 }
-
 /**
  * التحقق من صحة الجلسة
  */

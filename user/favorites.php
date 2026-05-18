@@ -1,4 +1,6 @@
 <?php
+
+ob_start();
 $page_title = 'المفضلة';
 require_once '../includes/header.php';
 require_once '../includes/functions.php';

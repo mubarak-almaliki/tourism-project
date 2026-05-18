@@ -80,11 +80,7 @@ try {
                (SELECT AVG(rating) FROM reviews WHERE destination_id = d.id AND is_approved = 1) as avg_rating
         FROM destinations d 
         LEFT JOIN categories c ON d.category_id = c.id 
-        ORDER BY d.views DESC
-
-/« "The Boss" »\, [12/28/2025 10:24 PM]
-LIMIT 10
-    ")->fetchAll();
+        ORDER BY d.views DESCLIMIT 10")->fetchAll();
     
     // ========== إحصائيات الفئات ==========
     $categories_stats = $db->query("

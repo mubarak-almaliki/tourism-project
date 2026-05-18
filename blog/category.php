@@ -406,7 +406,7 @@ class="list-group-item list-group-item-action border-0 d-flex justify-content-be
                 </li>
                 
                 <?php for ($i = 1; $i <= $total_pages; $i++): ?>
-                    <?php if ($i == 1  $i == $total_pages  ($i >= $page - 2 && $i <= $page + 2)): ?>
+                    <?php if ($i == 1 || $i == $total_pages  ($i >= $page - 2 && $i <= $page + 2)): ?>
                     <li class="page-item <?php echo $page == $i ? 'active' : ''; ?>">
                         <a class="page-link" href="?id=<?php echo $category_id; ?>&page=<?php echo $i; ?>&<?php echo http_build_query($_GET); ?>">
                             <?php echo $i; ?>

@@ -4,6 +4,7 @@ require_once '../includes/header.php';
 require_once '../includes/functions.php';
 require_once '../includes/auth-check.php';
 
+
 // التحقق من صلاحيات المدير
 requireAdmin();
 

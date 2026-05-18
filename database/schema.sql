@@ -1,8 +1,3 @@
--- إنشاء قاعدة البيانات
-CREATE DATABASE IF NOT EXISTS tourism_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE tourism_db;
-
--- جدول المستخدمين
 CREATE TABLE IF NOT EXISTS users (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
@@ -25,7 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_email (email),
     INDEX idx_user_type (user_type)
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول الفئات
 CREATE TABLE IF NOT EXISTS categories (
@@ -38,7 +33,7 @@ CREATE TABLE IF NOT EXISTS categories (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (parent_id) REFERENCES categories(id) ON DELETE SET NULL,
     INDEX idx_parent (parent_id)
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول الوجهات السياحية
 CREATE TABLE IF NOT EXISTS destinations (
@@ -75,7 +70,7 @@ CREATE TABLE IF NOT EXISTS destinations (
     INDEX idx_country (country),
     INDEX idx_featured (is_featured),
     FULLTEXT idx_search (title, description, city, country)
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول التقييمات
 CREATE TABLE IF NOT EXISTS reviews (
@@ -96,20 +91,19 @@ CREATE TABLE IF NOT EXISTS reviews (
     INDEX idx_destination (destination_id),
     INDEX idx_user (user_id),
     INDEX idx_approved (is_approved)
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول التفاعلات مع التقييمات
 CREATE TABLE IF NOT EXISTS review_interactions (
     id INT PRIMARY KEY AUTO_INCREMENT,
     review_id INT NOT NULL,
     user_id INT NOT NULL,
-    interaction_type ENUM('like', 'helpful', 'report') NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    interaction_type ENUM('like', 'helpful', 'report') NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE KEY unique_interaction (review_id, user_id, interaction_type),
     INDEX idx_review_interactions (review_id, interaction_type)
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول ردود التقييمات
 CREATE TABLE IF NOT EXISTS review_replies (
@@ -123,7 +117,7 @@ CREATE TABLE IF NOT EXISTS review_replies (
     FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_review_replies (review_id)
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول المفضلة
 CREATE TABLE IF NOT EXISTS favorites (
@@ -136,7 +130,7 @@ CREATE TABLE IF NOT EXISTS favorites (
     FOREIGN KEY (destination_id) REFERENCES destinations(id) ON DELETE CASCADE,
     UNIQUE KEY unique_favorite (user_id, destination_id),
     INDEX idx_user_fav (user_id)
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول المقالات (المدونة)
 CREATE TABLE IF NOT EXISTS articles (
@@ -162,7 +156,7 @@ CREATE TABLE IF NOT EXISTS articles (
     INDEX idx_author (author_id),
     INDEX idx_published (is_published),
     FULLTEXT idx_article_search (title, content, excerpt)
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول رسائل الاتصال
 CREATE TABLE IF NOT EXISTS contact_messages (
@@ -174,7 +168,7 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     ip_address VARCHAR(45),
     is_read BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول الصور
 CREATE TABLE IF NOT EXISTS images (
@@ -186,7 +180,7 @@ CREATE TABLE IF NOT EXISTS images (
     uploaded_by INT,
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول الزيارات والإحصائيات
 CREATE TABLE IF NOT EXISTS statistics (
@@ -198,17 +192,16 @@ CREATE TABLE IF NOT EXISTS statistics (
     user_registrations INT DEFAULT 0,
     reviews_added INT DEFAULT 0,
     UNIQUE KEY unique_date (date)
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- جدول إعدادات الموقع
 CREATE TABLE IF NOT EXISTS site_settings (
     id INT PRIMARY KEY AUTO_INCREMENT,
     setting_key VARCHAR(100) NOT NULL UNIQUE,
-    setting_value TEXT,
-    setting_type ENUM('text', 'number', 'boolean', 'json', 'html') DEFAULT 'text',
+    setting_value TEXT,setting_type ENUM('text', 'number', 'boolean', 'json', 'html') DEFAULT 'text',
     setting_group VARCHAR(50),
     description TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_group (setting_group)
-);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

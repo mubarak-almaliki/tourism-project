@@ -1,0 +1,34 @@
+# === Dependencies ===
+node_modules/
+dist/
+build/
+
+# === Environment Variables (مهم - لا ترفع المفاتيح السرية) ===
+.env
+.env.local
+.env.production
+.env.development
+
+# === Logs ===
+logs/
+*.log
+npm-debug.log*
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# === OS Files ===
+.DS_Store
+Thumbs.db
+
+# === Database ===
+*.sqlite
+*.db
+
+# === Uploads / Temp ===
+uploads/
+temp/
+cache/

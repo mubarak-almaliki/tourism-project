@@ -112,7 +112,6 @@ try {
     $cities = $categories = [];
 }
 
-/« "The Boss" »\, [12/29/2025 12:13 AM]
 ?>
 
 <div class="container py-4">
@@ -366,7 +365,6 @@ alt="<?php echo htmlspecialchars($destination['title']); ?>"
                                                 'luxury' => 'فاخر'
                                             ];
 
-/« "The Boss" »\, [12/29/2025 12:13 AM]
 echo $price_texts[$destination['price_range']] ?? $destination['price_range'];
                                             ?>
                                         </span>
@@ -398,7 +396,6 @@ echo $price_texts[$destination['price_range']] ?? $destination['price_range'];
                 <ul class="pagination justify-content-center">
                     <li class="page-item <?php echo $page <= 1 ? 'disabled' : ''; ?>">
 
-/« "The Boss" »\, [12/29/2025 12:14 AM]
 <a class="page-link" 
                            href="category.php?id=<?php echo $category_id; ?>&page=<?php echo $page - 1; ?>&sort_by=<?php echo $sort_by; ?>">
                             <i class="bi bi-chevron-right"></i> السابق

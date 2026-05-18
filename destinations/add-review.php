@@ -1,12 +1,13 @@
 <?php
+ob_start();
 $page_title = 'إضافة تقييم جديد';
 require_once '../includes/header.php';
 require_once '../includes/functions.php';
 require_once '../includes/auth-check.php';
 
 // التحقق من تسجيل الدخول
-requireLogin();
 
+requireLogin();
 $destination_id = intval($_GET['destination_id'] ?? 0);
 
 if (!$destination_id) {
@@ -34,7 +35,11 @@ try {
     $stmt = $db->prepare("SELECT id FROM reviews WHERE destination_id = ? AND user_id = ?");
     $stmt->execute([$destination_id, $user_id]);
     
-  
+    if ($stmt->fetch()) {
+        setAlert('warning', 'لقد قمت بتقييم هذه الوجهة من قبل. يمكنك تعديل تقييمك السابق.');
+        header('Location: ../user/my-reviews.php');
+        exit;
+    }
     
 } catch (PDOException $e) {
     error_log("Error loading destination: " . $e->getMessage());
@@ -124,8 +129,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // رفع الصور إذا وجدت
             $uploaded_images = [];
-            if (!empty($_FILES['images']['name'][0])) {
-                $uploaded_images = uploadReviewImages($_FILES, $review_id);
+
+if (!empty($_FILES['images']['name'][0])) {
+                // إنشاء مجلد إذا لم يكن موجوداً
+                $upload_dir = ROOT_PATH . 'uploads/reviews/' . $review_id . '/';
+                if (!file_exists($upload_dir)) {
+                    mkdir($upload_dir, 0777, true);
+                }
+                
+                $total_files = count($_FILES['images']['name']);
+                
+                for ($i = 0; $i < $total_files; $i++) {
+                    if ($_FILES['images']['error'][$i] !== UPLOAD_ERR_OK) {
+                        continue;
+                    }
+                    
+                    $file_name = $_FILES['images']['name'][$i];
+                    $file_tmp = $_FILES['images']['tmp_name'][$i];
+                    $file_type = $_FILES['images']['type'][$i];
+                    
+                    // إنشاء اسم فريد للصورة
+                    $file_extension = pathinfo($file_name, PATHINFO_EXTENSION);
+                    $new_file_name = uniqid('review_', true) . '.' . $file_extension;
+                    $file_path = $upload_dir . $new_file_name;
+                    
+                    // رفع الصورة
+                    if (move_uploaded_file($file_tmp, $file_path)) {
+                        $uploaded_images[] = [
+                            'original' => SITE_URL . '/uploads/reviews/' . $review_id . '/' . $new_file_name,
+                            'thumbnail' => SITE_URL . '/uploads/reviews/' . $review_id . '/' . $new_file_name,
+                            'filename' => $new_file_name
+                        ];
+                    }
+                }
 
 if (!empty($uploaded_images)) {
                     // تحديث التقييم بروابط الصور
@@ -139,13 +175,14 @@ if (!empty($uploaded_images)) {
             setAlert('success', 'تم إضافة تقييمك بنجاح! سيتم عرضه بعد المراجعة من قبل الإدارة.');
             $success = true;
             
-            // إعادة التوجيه بعد 3 ثواني
-            header("refresh:3;url=" . SITE_URL . "/destinations/single.php?id=" . $destination_id);
-            
         } catch (PDOException $e) {
             $db->rollBack();
             error_log("Error adding review: " . $e->getMessage());
             $errors[] = 'حدث خطأ أثناء إضافة التقييم. الرجاء المحاولة لاحقاً.';
+        } catch (Exception $e) {
+            $db->rollBack();
+            error_log("General error adding review: " . $e->getMessage());
+            $errors[] = 'حدث خطأ غير متوقع. الرجاء المحاولة لاحقاً.';
         }
     }
     
@@ -249,8 +286,8 @@ if (!empty($uploaded_images)) {
                                                class="d-none">
                                     </div>
                                 </div>
-                                
-                                <!-- معاينة الصور -->
+
+<!-- معاينة الصور -->
                                 <div id="image-preview" class="row g-2 mb-3 d-none">
                                     <div class="col-12">
                                         <h6 class="mb-2">الصور المختارة:</h6>
@@ -276,8 +313,8 @@ if (!empty($uploaded_images)) {
                                 <li>تجنب المعلومات الشخصية أو المسيئة</li>
                             </ul>
                         </div>
-
-<!-- الأزرار -->
+                        
+                        <!-- الأزرار -->
                         <div class="d-flex justify-content-between">
                             <a href="single.php?id=<?php echo $destination_id; ?>" class="btn btn-outline-secondary">
                                 <i class="bi bi-arrow-right"></i> إلغاء والعودة
@@ -315,10 +352,6 @@ if (!empty($uploaded_images)) {
     </div>
 </div>
 
-<!-- Lightbox للصور -->
-<link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
-
 <script>
 $(document).ready(function() {
     // إدارة التقييم بالنجوم
@@ -337,7 +370,8 @@ $(document).ready(function() {
         // تحديث النجوم المختارة
         $('.star-label i').removeClass('bi-star-fill text-warning').addClass('bi-star');
         $(this).next('.star-label').find('i').removeClass('bi-star').addClass('bi-star-fill text-warning');
-        $(this).nextAll('.star-label').find('i').removeClass('bi-star').addClass('bi-star-fill text-warning');
+
+$(this).nextAll('.star-label').find('i').removeClass('bi-star').addClass('bi-star-fill text-warning');
     });
     
     // عداد الأحرف
@@ -384,8 +418,8 @@ $(document).ready(function() {
     dropZone.on('drop', function(e) {
         e.preventDefault();
         dropZone.removeClass('drop-zone--over');
-
-var files = e.originalEvent.dataTransfer.files;
+        
+        var files = e.originalEvent.dataTransfer.files;
         handleFiles(files);
     });
     
@@ -414,8 +448,8 @@ var files = e.originalEvent.dataTransfer.files;
             currentFiles++;
             previewImage(file);
         }
-        
-        // إظهار منطقة المعاينة
+
+// إظهار منطقة المعاينة
         imagePreview.removeClass('d-none');
     }
     
@@ -447,10 +481,20 @@ var files = e.originalEvent.dataTransfer.files;
                 if (currentFiles === 0) {
                     imagePreview.addClass('d-none');
                 }
+                
+                // تحديث input الملفات
+                updateFileInput();
             });
         };
         
         reader.readAsDataURL(file);
+    }
+    
+    // تحديث input الملفات بعد الحذف
+    function updateFileInput() {
+        // هذه الدالة تحتاج إلى تنفيذ أكثر تعقيداً في حالة حذف الملفات المحددة
+        // لأغراض العرض، سنتركها بسيطة
+        console.log('Files updated, current count: ' + currentFiles);
     }
     
     // التحقق من النموذج قبل الإرسال
@@ -564,4 +608,4 @@ var files = e.originalEvent.dataTransfer.files;
 }
 </style>
 
-<?php require_once '../includes/footer.php';
+<?php require_once '../includes/footer.php'; ?>
